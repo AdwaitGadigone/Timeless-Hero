@@ -1,7 +1,7 @@
 """
 Timeless Hero
 -------------
-A 6-level time-travel platformer game built in Python using PyGame and Tkinter.
+A 5-level time-travel platformer game built in Python using PyGame and Tkinter.
 Created by Adwait, Richard, and Aditya for the 2025 Game Making Competition.
 """
 #import modules and libraries 
@@ -10,8 +10,12 @@ import pygame
 from pygame.locals import *
 from pygame import mixer
 import pickle
+import os
 from os import path
 import tkinter as tk
+
+#run from the game's own folder so the images and levels are always found
+os.chdir(path.dirname(path.abspath(__file__)))
 
 def center_window(window, width=1000, height=600):
     """Helper function to center Tkinter windows on the screen"""
@@ -107,7 +111,6 @@ def dialogue2():
 
 # Third dialogue box 
 def dialogue3():
-    import os
     from PIL import ImageTk, Image
 
     def start_adventure():
@@ -204,7 +207,7 @@ def platformer():
     game_over = 0
     main_menu = True
     level = 0
-    max_levels = 4 # counting form index 0
+    max_levels = 4 # counting from index 0
     score = 0
 
     #define colours
@@ -261,8 +264,8 @@ def platformer():
 
         #load in level data and create world
         if path.exists(f'leveldata/level{level}_data'):
-            pickle_in = open(f'leveldata/level{level}_data', 'rb')
-            world_data = pickle.load(pickle_in)
+            with open(f'leveldata/level{level}_data', 'rb') as pickle_in:
+                world_data = pickle.load(pickle_in)
         
         world = World(world_data)
         return world
@@ -596,7 +599,7 @@ def platformer():
 
     def show_congratulations_screen():
         """
-        Displays a congratulatory message when the player finishes all 6 levels.
+        Displays a congratulatory message when the player finishes all 5 levels.
         Waits for the player to click the exit button before closing the game.
         """
         # Load ending image
@@ -619,6 +622,7 @@ def platformer():
         # Wait for the user to click the exit button to exit the game
         waiting_for_input = True
         while waiting_for_input:
+            clock.tick(fps)
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     return True # Signal to quit the game
@@ -636,14 +640,13 @@ def platformer():
     coin_group = pygame.sprite.Group()
     exit_group = pygame.sprite.Group()
 
-    #create dummy coin for showing the score
+    #create dummy coin for showing the score (not in coin_group so it stays on screen)
     score_coin = Coin(tile_size // 2, tile_size // 2)
-    coin_group.add(score_coin)
 
     #load in level data and create world
     if path.exists(f'leveldata/level{level}_data'):
-        pickle_in = open(f'leveldata/level{level}_data', 'rb')
-        world_data = pickle.load(pickle_in)
+        with open(f'leveldata/level{level}_data', 'rb') as pickle_in:
+            world_data = pickle.load(pickle_in)
     world = World(world_data)
 
     #create buttons
@@ -680,6 +683,7 @@ def platformer():
                     score += 1
                     coin_fx.play()
                 draw_text('Timers Collected: ' + str(score), font_score, white, tile_size - 10, 10)
+                screen.blit(score_coin.image, score_coin.rect)
             
             # Draw all game elements with camera offset
             for blob in blob_group:
